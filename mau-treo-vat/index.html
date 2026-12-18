@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<title>Bài toán treo vật</title>
+<meta name="claude:search" content="Trang trình chiếu Toán 12 về vật treo bởi một đến bốn dây: 15 trường hợp và một phần tự khảo sát. Mỗi trường hợp có đề bài, mô hình 3D chạy thí nghiệm, kết luận và đồ thị lực căng. Thay đổi trọng lượng, lực ngang, góc, độ dài dây, vị trí móc. Hanging weight statics simulator, tension in cables.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&family=STIX+Two+Text:ital,wght@0,400;1,400&display=swap">
+<style>
+:root{color-scheme:light;--ink:#14212b;--mut:#5b6b78;--line:#d6dee6;--soft:#f2f5f8;--key:#0e5aa7;--key2:#0a3f78;--ok:#177a4a;--card:#fff;--bg:#e9eef4;--sh:0 1px 2px rgba(16,36,56,.06),0 6px 20px rgba(16,36,56,.07)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(16px,1.08vw,23px)/1.55 "Be Vietnam Pro","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+#app{height:100dvh;min-height:560px;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:9px max(16px,1.4vw);background:linear-gradient(100deg,#0a3f78,#0e5aa7 60%,#1578b8);color:#fff;box-shadow:0 2px 10px rgba(10,63,120,.35);position:relative;z-index:2}
+.logo{width:2.1em;height:2.1em;border-radius:12px;background:rgba(255,255,255,.16);display:grid;place-items:center;flex:none}
+.logo svg{width:70%;height:70%}
+h1{font-size:1.2em;line-height:1.15;margin:0 auto 0 0;font-weight:700;letter-spacing:.01em}
+h1 small{display:block;font-size:.62em;font-weight:400;opacity:.8;letter-spacing:.02em}
+h2{font-size:1.38em;line-height:1.25;margin:0 0 .45em;color:var(--key2);font-weight:700}
+h3{font-size:.8em;margin:1.4em 0 .6em;display:flex;align-items:center;gap:.6em;color:var(--mut);text-transform:uppercase;letter-spacing:.09em;font-weight:700}
+h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+h3::before{content:"";width:.5em;height:1.05em;border-radius:3px;background:var(--key)}
+p{margin:0 0 .6em}
+button,select,textarea{font:inherit;color:inherit;border:1px solid #b9c5d1;border-radius:10px;background:#fff;padding:.3em .95em;min-height:44px;transition:background .15s,box-shadow .15s,transform .05s}
+button{cursor:pointer}button:hover{background:#eef4fa;box-shadow:0 2px 8px rgba(16,36,56,.1)}button:active{transform:translateY(1px)}
+button:disabled{color:#a3afba;cursor:default;box-shadow:none;background:#f4f6f8}
+button.main{background:linear-gradient(180deg,#1a73c8,#0e5aa7);border-color:#0a4a8c;color:#fff;font-weight:600;box-shadow:0 3px 10px rgba(14,90,167,.35);min-width:6.2em}
+button.main:hover{background:linear-gradient(180deg,#2a82d6,#0f62b5)}
+header button,header select{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(4px)}
+header button:hover{background:rgba(255,255,255,.26);box-shadow:none}
+header button:disabled{color:rgba(255,255,255,.4);background:rgba(255,255,255,.06)}
+header select{max-width:min(100%,21em);padding-right:.5em}
+header select option,header select optgroup{color:#14212b;background:#fff}
+#cnt{font-variant-numeric:tabular-nums;background:rgba(255,255,255,.18);border-radius:99px;padding:.15em .8em;font-size:.88em;white-space:nowrap}
+:focus-visible{outline:3px solid #f5b81c;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);min-height:0;gap:14px;padding:14px max(14px,1.2vw)}
+#stage{position:relative;min-height:0;border-radius:18px;overflow:hidden;box-shadow:var(--sh);border:1px solid #cfd9e3;background:radial-gradient(120% 90% at 50% 0%,#fdfefe 0%,#eaf2fa 48%,#d7e4f0 100%)}
+#stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,transparent,rgba(120,150,180,.18));pointer-events:none}
+canvas{display:block;width:100%;height:100%}
+#cv{position:absolute;inset:0;touch-action:none;cursor:grab;z-index:1}#cv:active{cursor:grabbing}
+#st{position:absolute;left:14px;top:14px;pointer-events:none;line-height:1.35;z-index:2;background:rgba(255,255,255,.82);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.9);border-radius:14px;padding:.55em 1em;box-shadow:0 2px 12px rgba(16,36,56,.1);max-width:calc(100% - 28px)}
+#st b{display:block;font-size:1.45em;color:var(--key2);line-height:1.2}
+#st span{color:var(--mut);font-size:.92em}
+#op{position:absolute;left:14px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px 8px;z-index:2}
+#op label{display:flex;align-items:center;gap:7px;min-height:38px;padding:0 .9em 0 .7em;cursor:pointer;background:rgba(255,255,255,.85);backdrop-filter:blur(6px);border:1px solid #cbd7e2;border-radius:99px;font-size:.92em;box-shadow:0 1px 6px rgba(16,36,56,.08)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--key)}
+aside{overflow-y:auto;padding:18px max(16px,1.3vw) 28px;background:var(--card);border-radius:18px;box-shadow:var(--sh);border:1px solid #d3dce5;scrollbar-width:thin}
+#de{background:linear-gradient(180deg,#f4f9ff,#eef5fc);border:1px solid #d3e2f2;border-left:4px solid var(--key);border-radius:12px;padding:.8em 1.05em .35em}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+#ctl{margin-top:.2em}
+#ctl.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.3em;font-size:.88em}
+#ctl label{display:block;margin-top:.7em;color:var(--ink);font-weight:500}#ctl b{float:right;font-variant-numeric:tabular-nums;color:var(--key);font-weight:700;background:#e8f1fa;border-radius:6px;padding:0 .5em}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;display:block;margin:.1em 0 0;background:transparent;--p:0%}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:linear-gradient(90deg,var(--key) var(--p),#d5dee7 var(--p))}
+input[type=range]::-moz-range-track{height:8px;border-radius:99px;background:#d5dee7}
+input[type=range]::-moz-range-progress{height:8px;border-radius:99px;background:var(--key)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid var(--key);box-shadow:0 2px 6px rgba(10,63,120,.35)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--key);box-shadow:0 2px 6px rgba(10,63,120,.35)}
+textarea{width:100%;display:block;min-height:6.4em;font-family:ui-monospace,Consolas,monospace;font-size:.92em;background:#fafcfe}
+#log{margin:0;padding:0;list-style:none;min-height:3em;border-left:2px solid #cfdceb;margin-left:.45em}
+#log li{position:relative;padding:.12em 0 .35em 1.2em;color:var(--mut);font-size:.95em}
+#log li::before{content:"";position:absolute;left:-.42em;top:.62em;width:.7em;height:.7em;border-radius:50%;background:#fff;border:2px solid #9fb4c9}
+#log li:last-child{color:var(--ink);font-weight:500}
+#log li:last-child::before{background:var(--key);border-color:var(--key);box-shadow:0 0 0 4px rgba(14,90,167,.15)}
+#gw{height:clamp(200px,28vh,320px);margin-top:.8em;background:#fbfcfe;border:1px solid var(--line);border-radius:12px;padding:6px}
+#kl{margin-top:.8em;background:linear-gradient(180deg,#f3fbf6,#ecf7f0);border:1px solid #cfe8d8;border-left:4px solid var(--ok);border-radius:12px;padding:.8em 1.05em .5em}
+#kb{border-color:var(--ok);color:var(--ok);font-weight:600}#kb:hover{background:#eaf7ef}
+i,.v,.fr{font-family:"STIX Two Text","Times New Roman",serif;font-size:1.06em}
+.v{position:relative;font-style:italic;white-space:nowrap;display:inline-block;line-height:1.1;padding-top:.22em}
+.v::before{content:"";position:absolute;left:0;right:1px;top:.16em;border-top:1.3px solid}
+.v::after{content:"";position:absolute;right:0;top:calc(.16em - 2px);width:5px;height:5px;border-top:1.3px solid;border-right:1.3px solid;transform:rotate(45deg)}
+.ct{display:block;margin:.4em 0 .65em;padding:.35em 1em;font-variant-numeric:tabular-nums;background:rgba(255,255,255,.7);border-radius:8px;border:1px dashed #c7d6e6}
+#err{color:#b3261e;font-weight:600}
+#tk{margin:0 max(14px,1.2vw) 22px;padding:12px 20px 22px;background:var(--card);border-radius:18px;box-shadow:var(--sh);border:1px solid #d3dce5}
+summary{cursor:pointer;font-weight:600;min-height:44px;padding:8px 0;color:var(--key2)}
+.scroll{overflow-x:auto}table{border-collapse:separate;border-spacing:0;width:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{border-bottom:1px solid var(--line);padding:.5em .8em;text-align:left;vertical-align:top}tr:last-child td{border-bottom:0}th{background:#e8f1fa;color:var(--key2)}tbody tr:nth-child(even){background:#f8fafc}
+@media(max-width:1180px){h1 small{display:none}.logo{width:1.9em;height:1.9em}}
+@media(max-width:900px){#app{height:auto}main{grid-template-columns:minmax(0,1fr);padding:10px}#stage{height:62vh;min-height:360px}aside{overflow:visible}header select{order:5;width:100%;max-width:none}#tk{margin:0 10px 18px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:block;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:2px 0}.stack td:first-child{font-weight:600}}
+</style></head><body>
+<div id="app">
+<header><span class="logo" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 5h24"/><path d="M16 5v12M9 5l7 12M23 5l-7 12"/><circle cx="16" cy="22" r="4.2" fill="#fff"/></svg></span><h1>Bài toán treo vật<small>Mô hình 3D • Toán 12 • Vectơ trong không gian</small></h1><select id="sel" aria-label="Chọn trường hợp"></select><span id="cnt"></span><div class="row"><button id="pv" aria-label="Trường hợp trước">‹ Trước</button><button id="nx" aria-label="Trường hợp sau">Tiếp ›</button><button id="fs">Toàn màn hình</button></div></header>
+<main>
+<div id="stage"><canvas id="cv" aria-label="Mô hình 3D của vật treo"></canvas><div id="st" aria-live="polite"><b id="s1"></b><span id="s2"></span></div>
+<div id="op"><label><input type="checkbox" id="o-vec" checked>Vectơ lực</label><label><input type="checkbox" id="o-val" checked>Số đo lực căng</label><label id="l-K"><input type="checkbox" id="o-K">Giao điểm <i>K</i></label></div></div>
+<aside id="pn">
+<h2 id="ti"></h2><div id="de"></div>
+<h3>Thí nghiệm</h3>
+<div class="row"><button id="run" class="main">Chạy</button><button id="re">Đặt lại</button><span class="row" id="cut"></span></div>
+<div id="ctl"></div>
+<div id="hk" hidden><label for="tx" style="display:block;margin-top:.6em">Tọa độ các móc (1 đến 4 móc, mỗi dòng một móc)</label><textarea id="tx" spellcheck="false"></textarea><p id="err" role="status"></p></div>
+<h3>Diễn biến</h3><ol id="log"></ol>
+<h3>Kết luận</h3><button id="kb">Hiện kết luận</button><div id="kl" hidden><div id="kt"></div><div id="gw"><canvas id="gr" aria-label="Đồ thị lực căng"></canvas></div></div>
+</aside></main></div>
+<section id="tk"><details><summary>Bảng tổng kết các trường hợp</summary><div class="scroll"><table class="stack"><thead><tr><th>Trường hợp</th><th>Lực căng</th><th>Vị trí vật</th><th>Giới hạn</th></tr></thead><tbody id="tb"></tbody></table></div></details>
+<p style="color:var(--mut);margin-top:.8em">Quy ước của mô hình: dây nhẹ, coi như không dãn, chỉ chịu kéo; vật là chất điểm; lực căng được so với sức chịu khi vật đã đứng yên. Trong phần tự khảo sát với bốn dây, lực căng được tính theo giả thiết bốn dây cùng loại. Phím mũi tên trái, phải: chuyển trường hợp. Phím cách: chạy hoặc dừng. Phím Enter: hiện kết luận.</p></section>
+<script>
+{
+/* ===== NỘI DUNG CÁC TRƯỜNG HỢP ===== */
+const V=s=>`<span class="v">${s}</span>`,I=s=>`<i>${s}</i>`,ct=s=>`<span class="ct">${s}</span>`,sq=s=>`√<span style="border-top:1.3px solid">${s}</span>`;
+const C3=[[2,0,2],[-1,2,2],[-1,-3,2]],c3=()=>C3;
+const DE3=`Đèn nặng 60 N treo tại ${I('O')} bởi ba dây gắn vào ${I('A')}(2; 0; 2), ${I('B')}(−1; 2; 2), ${I('C')}(−1; −3; 2), trục ${I('Oz')} hướng thẳng đứng lên trên, đơn vị mét.`;
+const CS=[
+{g:'Mở đầu',t:'Bài toán tổng quát',H:c3,d:{P:60,Tm:50},K:1,ctl:{P:0,w:0},gr:'w',run:[['w',60,14]],
+ de:`<p>Vật treo tại ${I('O')} bởi các dây ${I('OA')}, ${I('OB')}, ${I('OC')}, … Hợp lực của trọng lực và các lực tác dụng thêm là ${V('F')}. Xác định lực căng của mỗi dây và vị trí của vật.</p><p>Lực căng của dây ${I('OA')} cùng hướng với ${V('OA')} nên viết được ${V('T')}${I('<sub>A</sub>')} = ${I('a')}${V('OA')}. Các dây khác tương tự.</p>`,
+ kl:`<p>Vật đứng yên tại ${I('O')} với mọi dây đều căng khi thỏa mãn đủ ba điều kiện:</p>${ct(`1. ${I('a')}${V('OA')} + ${I('b')}${V('OB')} + ${I('c')}${V('OC')} + ${V('F')} = ${V('0')}`)}${ct(`2. ${I('a')}, ${I('b')}, ${I('c')} &gt; 0`)}${ct(`3. ${I('a')}·${I('OA')}, ${I('b')}·${I('OB')}, ${I('c')}·${I('OC')} không vượt quá sức chịu của dây`)}<p>Nếu điều kiện 2 không thỏa mãn thì có dây chùng. Nếu điều kiện 3 không thỏa mãn thì có dây đứt. Khi đó vật chuyển đến vị trí cân bằng mới, hoặc rơi nếu các dây còn lại không giữ được.</p>`},
+{g:'Số dây và cách treo',t:'Một dây',H:()=>[[0,0,2]],S:4.6,d:{P:60,Tm:100},ctl:{w:[0,100,1],P:[10,150,1]},gr:'w',run:[['w',100,14]],
+ de:`<p>Vật nặng 60 N treo bởi một dây dài 2 m, dây chịu được lực căng tối đa 100 N. Lực ngang ${I('w')} tác dụng vào vật tăng dần từ 0.</p><p>Tính lực căng và góc lệch ${I('φ')} của dây theo ${I('w')}. Dây đứt khi ${I('w')} vượt quá bao nhiêu?</p>`,
+ kl:`<p>Khi cân bằng, dây nằm trên giá của hợp lực giữa trọng lực và lực ngang.</p>${ct(`${I('T')} = ${sq(`${I('P')}² + ${I('w')}²`)}, tan ${I('φ')} = ${I('w')}/${I('P')}`)}<p>${I('T')} ≤ 100 khi 60² + ${I('w')}² ≤ 100², tức ${I('w')} ≤ 80. Tại ${I('w')} = 80 N, ${I('φ')} ≈ 53,1°.</p><p><b>Câu hỏi thêm.</b> Với ${I('w')} = 45 N: ${I('T')} = 75 N, ${I('φ')} ≈ 36,9°.</p>`,
+ r:['T = √(P² + w²)','Lệch theo phương của hợp lực','Đứt khi w vượt 80 N']},
+{g:'Số dây và cách treo',t:'Hai dây',H:()=>[[1.5,0,2],[-1.5,0,2]],S:5,yaw:-.95,d:{P:60,Tm:100,ang:90},ctl:{w:[0,60,1],ang:0},gr:'w',run:[['w',45,6],['wait',0,3],['w',0,4],['ang',0,1.5],['w',60,9]],
+ de:`<p>Vật nặng 60 N treo tại ${I('O')} bởi hai dây gắn vào ${I('A')}(1,5; 0; 2) và ${I('B')}(−1,5; 0; 2). Lực ngang ${I('w')} tác dụng vào vật theo hai phương:</p><p>a) vuông góc với mặt phẳng (${I('OAB')});<br>b) song song với ${I('AB')}.</p><p>So sánh vị trí của vật và lực căng của hai dây trong hai trường hợp.</p>`,
+ kl:`<p>Hai lực căng và hợp lực ${V('F')} phải đồng phẳng.</p><p>a) Lực vuông góc làm mặt phẳng chứa hai dây quay quanh ${I('AB')}. Với ${I('w')} = 45 N, vật ở (0; 1,2; 0,4), mỗi dây chịu 46,9 N.</p><p>b) Lực song song với ${I('AB')}: vật đứng yên tại ${I('O')} khi ${I('w')} ≤ 45 N. Lực căng của ${I('OA')} giảm, của ${I('OB')} tăng. Tại ${I('w')} = 45 N, dây ${I('OA')} bắt đầu chùng và ${I('OB')} chịu 75 N. Vượt 45 N, vật rời ${I('O')}.</p><p><b>Câu hỏi thêm.</b> Khi không có lực ngang, mỗi dây chịu 37,5 N.</p>`,
+ r:['Hai lực căng đồng phẳng với hợp lực','Lực vuông góc: lệch ngay. Lực song song: giữ nguyên đến khi có dây chùng','OA chùng khi w = 45 N (lực song song AB)']},
+{g:'Số dây và cách treo',t:'Ba dây bằng nhau',H:p=>{const a=p.al*Math.PI/180,r=2.5*Math.sin(a),z=2.5*Math.cos(a);return[0,120,240].map(t=>[r*Math.cos(t*Math.PI/180),r*Math.sin(t*Math.PI/180),z])},S:5.6,ac:1,d:{P:60,Tm:50,al:15},ctl:{al:0,P:0},gr:'al',run:[['al',80,13]],
+ de:`<p>Vật nặng 60 N treo bởi ba dây dài bằng nhau, mỗi dây hợp với phương thẳng đứng góc ${I('α')}, ba móc cách đều nhau và cùng độ cao. Mỗi dây chịu được tối đa 50 N.</p><p>Tính lực căng của mỗi dây theo ${I('α')}. Góc ${I('α')} lớn nhất là bao nhiêu để không dây nào đứt?</p>`,
+ kl:`<p>Các thành phần nằm ngang của ba lực căng triệt tiêu nhau, các thành phần thẳng đứng cân bằng với trọng lực.</p>${ct(`3${I('T')} cos ${I('α')} = ${I('P')}, suy ra ${I('T')} = ${I('P')}/(3 cos ${I('α')})`)}<p>${I('T')} ≤ 50 khi cos ${I('α')} ≥ 0,4, tức ${I('α')} ≤ 66,4°.</p><p>Lực căng chỉ bằng ${I('P')}/3 khi ba dây thẳng đứng. Khi ${I('α')} tiến đến 90°, lực căng tăng vô hạn.</p><p><b>Câu hỏi thêm.</b> Với ${I('α')} = 60°, mỗi dây chịu 40 N.</p>`,
+ r:['T = P/(3cos α), tăng theo α','Đứng yên trên trục đối xứng','α ≤ 66,4°']},
+{g:'Số dây và cách treo',t:'Ba dây bất kì',H:c3,K:1,d:{P:60,Tm:50},ctl:{j:0,P:0},run:[['j',1,6]],
+ de:`<p>${DE3}</p><p>Tính lực căng của mỗi dây. Dây nào chịu lực lớn nhất?</p>`,
+ kl:`<p>Đặt ba lực căng là ${I('a')}${V('OA')}, ${I('b')}${V('OB')}, ${I('c')}${V('OC')}. Điều kiện cân bằng:</p>${ct(`2${I('a')} − ${I('b')} − ${I('c')} = 0`)}${ct(`2${I('b')} − 3${I('c')} = 0`)}${ct(`2${I('a')} + 2${I('b')} + 2${I('c')} = 60`)}<p>Suy ra ${I('a')} = 10, ${I('b')} = 12, ${I('c')} = 8. Lực căng: ${I('OA')} chịu 20√2 ≈ 28,3 N; ${I('OB')} chịu 36 N; ${I('OC')} chịu 8√14 ≈ 29,9 N. Dây ${I('OB')} chịu lực lớn nhất.</p><p>Đặt các lực nối tiếp nhau, đường gấp khúc gồm ba lực căng và trọng lực khép kín.</p><p>Giá của hợp lực cắt mặt phẳng (${I('ABC')}) tại ${I('K')}(0; 0; 2). Ba dây cùng căng khi ${I('K')} nằm bên trong tam giác ${I('ABC')}. Điểm ${I('K')} khác trọng tâm ${I('G')}(0; −1/3; 2).</p>`,
+ r:['Nghiệm duy nhất của hệ ba phương trình','Đứng yên tại O','K nằm trong tam giác ABC']},
+{g:'Số dây và cách treo',t:'Bốn dây',H:()=>[[1.5,0,2],[0,1.5,2],[-1.5,0,2],[0,-1.5,2]],S:5,d:{P:60,Tm:50,mix:10},ctl:{mix:[0,37.5,.5]},gr:'mix',run:[['mix',37.5,8],['mix',18.75,4]],
+ T:p=>{const s=p.P/1.6;return[p.mix,s-p.mix,p.mix,s-p.mix]},
+ de:`<p>Vật nặng 60 N treo bởi bốn dây dài 2,5 m gắn vào bốn đỉnh của hình vuông ${I('ABCD')} nằm ngang, vật ở dưới tâm hình vuông 2 m.</p><p>Chỉ từ điều kiện cân bằng, có tính được lực căng của mỗi dây không?</p>`,
+ kl:`<p>Điều kiện cân bằng cho ba phương trình, trong khi có bốn ẩn. Đặt lực căng của ${I('OA')} là ${I('x')}, ta được</p>${ct(`${I('OA')}, ${I('OC')}: ${I('x')}`)}${ct(`${I('OB')}, ${I('OD')}: 37,5 − ${I('x')}`)}<p>với 0 ≤ ${I('x')} ≤ 37,5. Hệ có vô số nghiệm.</p><p>Đề bài cần cho thêm giả thiết. Nếu bốn lực căng bằng nhau thì mỗi dây chịu 18,75 N.</p>`,
+ r:['Không xác định nếu chỉ dùng điều kiện cân bằng','Đứng yên tại O','Cần thêm giả thiết, ví dụ bốn lực bằng nhau']},
+{g:'Số dây và cách treo',t:'Một móc, nhiều dây giữ vành',ring:1,H:()=>[[0,0,0]],S:105,ac:1,d:{P:36,Tm:30,ell:50,n:3},ctl:{ell:0,n:0},gr:'ell',run:[['ell',31,13]],
+ T:p=>Array(p.n).fill(p.P*p.ell/(p.n*Math.sqrt(p.ell**2-900))),
+ de:`<p>Chậu hoa nặng 36 N treo vào móc ${I('S')} bởi ba dây bằng nhau, gắn vào ba điểm cách đều trên vành tròn nằm ngang bán kính 30 cm. Mỗi dây chịu được tối đa 30 N.</p><p>Tính lực căng khi dây dài 50 cm. Lực căng thay đổi thế nào khi dùng dây ngắn hơn?</p>`,
+ kl:`<p>Gọi ${I('ℓ')} là độ dài dây, ${I('r')} là bán kính vành, ${I('n')} là số dây. Vì cos ${I('α')} = ${sq(`${I('ℓ')}² − ${I('r')}²`)}/${I('ℓ')} nên</p>${ct(`${I('T')} = ${I('Pℓ')} / (${I('n')}${sq(`${I('ℓ')}² − ${I('r')}²`)})`)}<p>Với ${I('ℓ')} = 50, ${I('n')} = 3: ${I('T')} = 15 N. Dây càng ngắn, góc ${I('α')} càng lớn, lực căng càng tăng. Dây không đứt khi ${I('ℓ')} ≥ 32,7 cm.</p><p><b>Câu hỏi thêm.</b> Dùng bốn dây dài 50 cm, các lực căng bằng nhau: mỗi dây chịu 11,25 N.</p>`,
+ r:['T = Pℓ/(n√(ℓ² − r²)), tăng khi dây ngắn lại','Vành nâng lên gần móc','ℓ ≥ 32,7 cm']},
+{g:'Thay đổi lực',t:'Tăng trọng lượng',H:c3,d:{P:60,Tm:50},ctl:{P:[10,150,1],Tm:0},gr:'P',run:[['P',150,15]],
+ de:`<p>${DE3} Mỗi dây chịu được tối đa 50 N.</p><p>Tăng dần trọng lượng ${I('P')}. Dây nào đứt trước và khi đó ${I('P')} bằng bao nhiêu?</p>`,
+ kl:`<p>Phương của các dây không đổi nên các lực căng tỉ lệ thuận với ${I('P')}:</p>${ct(`${I('OA')}: 0,471${I('P')}; ${I('OB')}: 0,6${I('P')}; ${I('OC')}: 0,499${I('P')}`)}<p>Dây ${I('OB')} đứt trước, khi 0,6${I('P')} = 50, tức ${I('P')} ≈ 83,3 N.</p><p>Sau đó vật chuyển sang vị trí mới, lực căng của ${I('OA')} là 64,1 N nên ${I('OA')} đứt. Dây ${I('OC')} phải giữ toàn bộ 83,3 N nên cũng đứt, vật rơi.</p>`,
+ r:['Tỉ lệ thuận với P','Không đổi cho đến khi có dây đứt','OB đứt khi P = 83,3 N, hai dây còn lại đứt theo']},
+{g:'Thay đổi lực',t:'Lực ngang làm đứt dây',H:c3,K:1,d:{P:60,Tm:50},ctl:{w:0,Tm:0},gr:'w',run:[['w',60,15]],
+ de:`<p>${DE3} Mỗi dây chịu được tối đa 50 N.</p><p>Quạt gió tác dụng thêm lực ngang ${V('F')} = (${I('w')}; 0; 0), ${I('w')} ≥ 0. Tìm giá trị lớn nhất của ${I('w')} để cả ba dây đều căng và không dây nào đứt.</p>`,
+ kl:`<p>Điều kiện cân bằng cho ${I('a')} = 10 − ${I('w')}/3; ${I('b')} = 12 + ${I('w')}/5; ${I('c')} = 8 + 2${I('w')}/15. Lực căng:</p>${ct(`${I('OA')}: 2√2(10 − ${I('w')}/3), giảm`)}${ct(`${I('OB')}: 36 + 0,6${I('w')}, tăng`)}${ct(`${I('OC')}: √14(8 + 2${I('w')}/15), tăng`)}<p>${I('OA')} còn căng khi ${I('w')} &lt; 30. ${I('OB')} không đứt khi ${I('w')} ≤ 70/3. Với ${I('w')} &lt; 30, ${I('OC')} chịu dưới 44,9 N nên không đứt.</p><p>Giá trị lớn nhất là ${I('w')} = 70/3 ≈ 23,3 N.</p>`,
+ r:['OA giảm, OB và OC tăng, đều là hàm bậc nhất của w','Không đổi cho đến khi OB đứt','w ≤ 70/3 ≈ 23,3 N']},
+{g:'Thay đổi lực',t:'Lực ngang làm chùng dây',H:c3,K:1,d:{P:60,Tm:200},ctl:{w:0,P:0},gr:'w',run:[['w',60,15]],
+ de:`<p>${DE3} Các dây đủ chắc để không đứt.</p><p>Lực ngang ${V('F')} = (${I('w')}; 0; 0) tăng dần từ 0 đến 60 N. Vật có đứng yên tại ${I('O')} mãi không?</p>`,
+ kl:`<p>Lực căng của ${I('OA')} là 2√2(10 − ${I('w')}/3), bằng 0 khi ${I('w')} = 30 N. Dây chỉ chịu kéo nên khi ${I('w')} &gt; 30 N, dây ${I('OA')} chùng và vật rời ${I('O')}.</p><p>Khi đó giao điểm ${I('K')} ra khỏi tam giác ${I('ABC')} qua cạnh ${I('BC')}. Hai dây ${I('OB')}, ${I('OC')} giữ vật ở vị trí mới. Với ${I('w')} = 60 N, vật ở (0,58; 0; 0,42).</p><p><b>Câu hỏi thêm.</b> Giữ ${I('w')} = 20 N và giảm ${I('P')}: dây ${I('OA')} chùng khi ${I('P')} = 40 N, vì điều kiện là ${I('w')} = ${I('P')}/2.</p>`,
+ r:['OA giảm về 0','Rời O khi OA chùng','OA chùng khi w = P/2 = 30 N']},
+{g:'Thay đổi lực',t:'Đổi hướng lực ngang',H:c3,K:1,d:{P:60,Tm:50,w:20},ctl:{ang:0,w:[0,40,1]},gr:'ang',run:[['ang',360,18]],
+ de:`<p>${DE3} Mỗi dây chịu được tối đa 50 N.</p><p>Lực ngang có độ lớn không đổi 20 N, hướng hợp với tia ${I('Ox')} góc ${I('θ')}. Cho ${I('θ')} thay đổi từ 0° đến 360°. Dây có thể đứt không?</p>`,
+ kl:`<p>Lực căng phụ thuộc cả hướng của lực:</p>${ct(`${I('OB')}: 36 + 12 cos ${I('θ')} − 12 sin ${I('θ')}`)}<p>Giá trị lớn nhất là 36 + 12√2 ≈ 53,0 N, đạt khi ${I('θ')} = 315°. Dây ${I('OB')} bị đứt nếu ${I('θ')} nằm giữa 280,6° và 349,4°.</p><p><b>Câu hỏi thêm.</b> Để không dây nào đứt với mọi hướng, độ lớn của lực ngang không vượt quá 16,5 N.</p>`,
+ r:['Biến thiên tuần hoàn theo hướng lực','Không đổi khi các dây còn căng','OB đứt khi θ từ 280,6° đến 349,4° (w = 20 N)']},
+{g:'Thay đổi lực',t:'Lực nâng thẳng đứng',H:c3,d:{P:60,Tm:50},ctl:{up:[0,60,1]},gr:'up',run:[['up',60,11]],
+ de:`<p>${DE3}</p><p>Đỡ vật từ dưới bằng lực ${I('Q')} thẳng đứng hướng lên, ${I('Q')} tăng dần từ 0 đến 60 N. Lực căng của các dây thay đổi thế nào?</p>`,
+ kl:`<p>Các dây chỉ phải giữ phần trọng lượng còn lại ${I('P')} − ${I('Q')}. Ba lực căng giảm theo cùng tỉ lệ (${I('P')} − ${I('Q')})/${I('P')}.</p><p>Khi ${I('Q')} = 30 N, lực căng còn một nửa: 14,1 N; 18 N; 15,0 N. Khi ${I('Q')} = 60 N, ba dây chùng cùng lúc.</p>`,
+ r:['Giảm cùng tỉ lệ (P − Q)/P','Không đổi','Ba dây cùng chùng khi Q = P']},
+{g:'Thay đổi dây và móc',t:'Đổi độ dài một dây',H:c3,d:{P:60,Tm:100},ctl:{f0:0,f1:0,f2:0},gr:'f0',run:[['f0',1.4,14]],
+ de:`<p>${DE3}</p><p>Giữ nguyên ${I('OB')}, ${I('OC')} và tăng dần độ dài dây ${I('OA')}. Vị trí của vật và các lực căng thay đổi thế nào? Khi nào dây ${I('OA')} chùng?</p>`,
+ kl:`<p>Khi ba dây cùng căng, vật là giao điểm của ba mặt cầu tâm ${I('A')}, ${I('B')}, ${I('C')} có bán kính bằng độ dài các dây. Gọi ${I('ℓ')} là độ dài dây nối với ${I('A')}, ta được ${I('y')} = 0 và ${I('x')} = (8 − ${I('ℓ')}²)/6.</p><p>Vật dời về phía ${I('BC')}, lực căng của dây nối với ${I('A')} giảm. Dây này chùng khi ${I('ℓ')} = √14 ≈ 3,74 m, vật ở (−1; 0; 2 − √5).</p><p><b>Câu hỏi thêm.</b> Với ${I('ℓ')} = √11 m, vật ở (−0,5; 0; −0,18).</p>`,
+ r:['Dây được nới: giảm. Hai dây kia: tăng','Giao điểm của ba mặt cầu','OA chùng khi dài √14 ≈ 3,74 m']},
+{g:'Thay đổi dây và móc',t:'Dời một móc',H:p=>[[p.xA,0,2],C3[1],C3[2]],S:5.75,K:1,d:{P:60,Tm:100,xA:2},ctl:{xA:0},gr:'xA',run:[['xA',0,12]],
+ de:`<p>${DE3}</p><p>Dời móc ${I('A')} trên trần về vị trí ngay phía trên vật, đồng thời chỉnh độ dài dây ${I('OA')} để vật vẫn ở ${I('O')}. Các lực căng thay đổi thế nào?</p>`,
+ kl:`<p>Với ${I('A')}(${I('x')}; 0; 2), điều kiện cân bằng cho ${I('a')} = 30/(1 + ${I('x')}). Lực căng của ${I('OA')} là</p>${ct(`30${sq(`${I('x')}² + 4`)}/(1 + ${I('x')})`)}<p>Khi ${I('x')} giảm về 0, lực căng của ${I('OA')} tăng đến 60 N, hai dây còn lại giảm về 0. Dây ${I('OA')} lúc này thẳng đứng và giữ toàn bộ trọng lượng.</p><p><b>Câu hỏi thêm.</b> Nếu mỗi dây chịu tối đa 50 N thì cần ${I('x')} ≥ 0,21.</p>`,
+ r:['OA tăng đến P, OB và OC giảm về 0','Giữ tại O bằng cách chỉnh độ dài OA','OB, OC chùng khi A ở ngay trên vật']},
+{g:'Thay đổi dây và móc',t:'Các dây có sức chịu khác nhau',H:c3,TM:[30,50,45],d:{P:60,Tm:50},ctl:{P:[10,150,1]},gr:'P',run:[['P',150,15]],
+ de:`<p>${DE3} Sức chịu của ${I('OA')}, ${I('OB')}, ${I('OC')} lần lượt là 30 N, 50 N, 45 N.</p><p>Tăng dần trọng lượng ${I('P')}. Dây nào đứt trước?</p>`,
+ kl:`<p>Dây đứt trước là dây có tỉ số giữa lực căng và sức chịu lớn nhất, không nhất thiết là dây có lực căng lớn nhất.</p><p>Tại ${I('P')} = 60 N, tỉ số của ${I('OA')}, ${I('OB')}, ${I('OC')} lần lượt là 94%, 72%, 67%. Dây ${I('OA')} đứt trước, khi ${I('P')} ≈ 63,6 N, dù lực căng của nó nhỏ nhất.</p>`,
+ r:['Tỉ lệ thuận với P','Không đổi cho đến khi có dây đứt','OA đứt trước khi P = 63,6 N']},
+{g:'Thay đổi dây và móc',t:'Cắt một dây',H:c3,d:{P:60,Tm:50},cut:1,ctl:{P:0},run:[['cut',1,0]],
+ de:`<p>${DE3} Mỗi dây chịu được tối đa 50 N.</p><p>Cắt dây ${I('OB')}. Vật rơi hay chuyển đến vị trí cân bằng mới? Xét tương tự khi cắt ${I('OA')} hoặc ${I('OC')}.</p>`,
+ kl:`<p>Hai dây còn lại giữ vật trong mặt phẳng thẳng đứng chứa hai móc. Vật dừng ở điểm thấp nhất mà hai dây cho phép.</p>${ct(`Cắt ${I('OA')}: vật ở (−1; 0; −0,24); ${I('OB')} chịu 48,3 N, ${I('OC')} chịu 40,2 N`)}${ct(`Cắt ${I('OB')}: vật ở (1; −1; −0,45); ${I('OA')} chịu 46,2 N, ${I('OC')} chịu 30,6 N`)}${ct(`Cắt ${I('OC')}: vật ở (0,62; 0,92; −0,29); ${I('OA')} chịu 40,0 N, ${I('OB')} chịu 36,3 N`)}<p>Cắt thêm một dây, dây cuối phải giữ 60 N, vượt sức chịu nên đứt và vật rơi.</p>`,
+ r:['Phân bố lại cho hai dây còn lại','Điểm thấp nhất trong mặt phẳng thẳng đứng chứa hai móc','Còn một dây: chịu toàn bộ P']},
+{g:'Tự khảo sát',t:'Tự chọn số liệu',free:1,H:c3,K:1,d:{P:60,Tm:50},cut:1,gr:'w',run:[],ctl:{P:[5,200,1],w:0,ang:0,up:[0,100,1],k:0,Tm:0,f0:0,f1:0,f2:0,f3:0,j:0},
+ de:`<p>Nhập tọa độ các móc rồi thay đổi từng đại lượng. Ban đầu các dây có độ dài bằng khoảng cách từ ${I('O')} đến móc. Có thể kéo vật bằng chuột, khi đó độ dài các dây thay đổi theo.</p>`,
+ kl:`<p>Đồ thị cho biết lực căng của các dây theo đại lượng vừa thay đổi, khi chưa có dây nào đứt.</p>`}
+];
+const FA={P:['Trọng lượng P',10,150,1,'N'],w:['Lực ngang w',0,60,1,'N'],ang:['Hướng lực ngang θ',0,360,1,'°'],up:['Lực nâng Q',0,60,1,'N'],al:['Góc α',5,80,1,'°'],k:['Hệ số độ cao các móc',.2,2,.05,''],Tm:['Sức chịu của mỗi dây',10,200,5,'N'],mix:['Lực căng x của OA',0,37.5,.5,'N'],ell:['Độ dài dây ℓ',31,80,1,'cm'],n:['Số dây n',3,6,1,''],xA:['Hoành độ của móc A',0,2.5,.05,'m'],j:['Nối tiếp các lực',0,1,.01,''],f0:['Độ dài dây OA',.75,1.4,.005,'m'],f1:['Độ dài dây OB',.75,1.4,.005,'m'],f2:['Độ dài dây OC',.75,1.4,.005,'m'],f3:['Độ dài dây OD',.75,1.4,.005,'m']};
+const BASE={P:60,w:0,ang:0,up:0,al:30,k:1,Tm:50,mix:0,ell:50,n:3,xA:2,j:0,f0:1,f1:1,f2:1,f3:1};
+
+/* ===== TOÁN ===== */
+const $=i=>document.getElementById(i),add=(a,b,k=1)=>a.map((x,i)=>x+k*b[i]),sub=(a,b)=>add(a,b,-1),mul=(a,k)=>a.map(x=>x*k),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],len=a=>Math.hypot(...a);
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],lerp=(a,b,t)=>add(a,sub(b,a),t);
+const fm=(x,d=1)=>(Math.abs(x)<.5*10**-d?0:x+Math.sign(x)*1e-7).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}).replace('-','−'),f0=x=>fm(x,Math.abs(x-Math.round(x))<.05?0:1);
+let c,p,S,cen,fl,O,vel,T=[],bk,sl,was,moved,still,run=null,wait=0,man=0,key='',ci=0,shown=false,freeH=null,drag=null,trail=[],hold0=0;
+const cam=[-.5,.24,1],hooks=q=>(c.free&&freeH?freeH:c.H(q)).map(h=>[h[0],h[1],h[2]*q.k]),nd=()=>c.ring?p.n:hooks(p).length,nm=i=>(c.ring?'S':'O')+'ABCDEF'[i],cap=(i,q=p)=>c.TM?c.TM[i]:q.Tm;
+function env(q){const h=hooks(q),a=q.ang*Math.PI/180;return{h,L:h.map((x,i)=>len(x)*q['f'+i]),F:[q.w*Math.cos(a),q.w*Math.sin(a),q.up-q.P]}}
+function gauss(A,b){const n=b.length;for(let i=0;i<n;i++){let m=i;for(let r=i+1;r<n;r++)if(Math.abs(A[r][i])>Math.abs(A[m][i]))m=r;[A[i],A[m]]=[A[m],A[i]];[b[i],b[m]]=[b[m],b[i]];if(Math.abs(A[i][i])<1e-9)return null;for(let r=i+1;r<n;r++){const f=A[r][i]/A[i][i];for(let k=i;k<n;k++)A[r][k]-=f*A[i][k];b[r]-=f*b[i]}}
+  for(let i=n-1;i>=0;i--){for(let k=i+1;k<n;k++)b[i]-=A[i][k]*b[k];b[i]/=A[i][i]}return b}
+/* lực căng tại vị trí O: mỗi lực ≥ 0, hợp lực còn lại nhỏ nhất; nếu bốn dây thì lấy nghiệm của bốn dây cùng loại, dãn rất ít */
+function pull(O,e,b){const n=e.h.length,id=[],u=[],F=e.F,fl=len(F),Z=Array(n).fill(0);for(let i=0;i<n;i++)if(!b[i]){const d=sub(e.h[i],O),l=len(d);if(l>=e.L[i]-1e-4*S){id.push(i);u.push(mul(d,1/l))}}
+  let r=F,best=fl,T=Z,en=0;if(fl<1e-9)return{T:Z,r:[0,0,0]};
+  for(let m=1;m<1<<id.length;m++){const s=[...id.keys()].filter(i=>m>>i&1);let t;
+    if(s.length<4)t=gauss(s.map(i=>s.map(j=>dot(u[i],u[j]))),s.map(i=>-dot(u[i],F)));
+    else{const W=s.map(i=>1/e.L[id[i]]),x=gauss([0,1,2].map(a=>[0,1,2].map(b=>s.reduce((q,i,j)=>q+W[j]*u[i][a]*u[i][b],0))),mul(F,-1));t=x&&s.map((i,j)=>W[j]*dot(u[i],x))}
+    if(!t||t.some(x=>x<0))continue;const q=s.reduce((a,i,j)=>add(a,u[i],t[j]),F),l=len(q),E=s.reduce((a,i,j)=>a+e.L[id[i]]*t[j]**2,0);
+    if(l<best-1e-7*fl||l<best+1e-7*fl&&E<en){best=l;r=q;en=E;T=Z.slice();s.forEach((i,j)=>T[id[i]]=t[j])}}
+  return{T,r}}
+function keep(O,e,b,v){for(let k=0;k<25;k++){let ok=1;for(let i=0;i<e.h.length;i++)if(!b[i]){const d=sub(O,e.h[i]),l=len(d);if(l>e.L[i]*(1+1e-9)){ok=0;O=add(e.h[i],d,e.L[i]/l);if(v){const u=mul(d,1/l),q=dot(v,u);if(q>0)v=add(v,u,-q)}}}if(ok)break}return[O,v]}
+/* vị trí cân bằng: điểm xa nhất theo hướng hợp lực trong phần giao các khối cầu tâm là móc, bán kính là độ dài dây */
+function rest(O,e){const{h,L,F}=e,n=h.length,l0=len(F);if(l0<1e-6)return{O,T:Array(n).fill(0)};const f=mul(F,1/l0),Q=h.map((a,i)=>add(a,f,L[i]));
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const d=sub(h[j],h[i]),D=len(d);if(D<1e-9)continue;const x=mul(d,1/D),a=(L[i]**2-L[j]**2+D*D)/(2*D),q=L[i]**2-a*a;if(q<0)continue;
+    const m=add(h[i],x,a),g=add(f,x,-dot(f,x)),l=len(g);if(l>1e-9)Q.push(add(m,g,Math.sqrt(q)/l));
+    for(let k=j+1;k<n;k++){const v=sub(h[k],h[i]),s=dot(v,x),y0=add(v,x,-s),b=len(y0);if(b<1e-9)continue;const y=mul(y0,1/b),t=(L[i]**2-L[k]**2+s*s+b*b-2*s*a)/(2*b),z=q-t*t;if(z>=0)for(const w of[1,-1])Q.push(add(add(m,y,t),cross(x,y),w*Math.sqrt(z)))}}
+  let best=-1e9,R=O;for(const a of Q)if(h.every((k,i)=>len(sub(a,k))<=L[i]+1e-7*S)&&dot(a,f)>best){best=dot(a,f);R=a}
+  return{O:R,T:pull(R,e,Array(n).fill(0)).T}}
+const calc=(q,o=[0,0,0])=>c.T?{O:[0,0,0],T:c.T(q)}:rest(o,env(q));
+const slackAt=(t,q)=>t<1e-4*q.P;
+
+/* ===== HIỂN THỊ SỐ ===== */
+const show=(k,v)=>k[0]==='f'?fm(len(hooks(p)[+k[1]]||[0,0,0])*v,2)+' m':k==='k'||k==='j'||k==='xA'?fm(v,2)+(k==='xA'?' m':''):f0(v)+(FA[k][4]==='°'?'°':FA[k][4]?' '+FA[k][4]:'');
+const log=m=>{const l=$('log');l.insertAdjacentHTML('beforeend',`<li>${m}</li>`);while(l.children.length>6)l.firstChild.remove()},at=()=>`(${O.map(x=>fm(x,2)).join('; ')})`;
+const names=a=>a.map(nm).join(', ').replace(/, ([^,]*)$/,' và $1'),day=a=>(a.length>1?'Các dây ':'Dây ')+names(a),why=k=>man?'Khi dời vật':`Khi ${FA[k][0].charAt(0).toLowerCase()+FA[k][0].slice(1)} bằng ${show(k,p[k])}`;
+
+/* ===== CHUYỂN ĐỘNG ===== */
+function edge(k,a,b,bad){let l=a,h=b;for(let i=0;i<40;i++){const m=(l+h)/2;bad(calc({...p,[k]:m},O).T)?h=m:l=m}return[l,h]}
+function sim(dt){
+  const k0=key,x0=p[key];let st0=run&&run[0];
+  if(st0){hold0=0;if(st0[0]==='cut'){run.shift();snip(st0[1])}else if(st0[0]==='wait'){wait+=dt;if(wait>st0[2]){wait=0;run.shift()}}
+    else{key=st0[0];if(st0[3]==null)st0[3]=p[key];const s=Math.abs(st0[1]-st0[3])/st0[2]*dt,d=st0[1]-p[key];if(Math.abs(d)<=s){p[key]=st0[1];run.shift()}else p[key]+=Math.sign(d)*s;vals()}
+    if(!run.length){run=null;btn()}}
+  const e=env(p),n=nd(),f=len(e.F),r0=S*.034,intact=!bk.some(Boolean);let calm,fine,floor=false;
+  if(drag&&drag.pt){T=pull(O,e,bk).T;return}
+  if(intact){const r=calc(p,O);T=r.T;vel=[0,0,0];
+    if(!c.T){O=keep(lerp(O,r.O,1-Math.exp(-7*dt)),e,bk)[0];const d=len(sub(r.O,O));if(d<1e-5*S)O=r.O;calm=d<.02*S;fine=d<3e-4*S}else calm=fine=true}
+  else if(c.ring){T=Array(n).fill(0);return}
+  else{const N=Math.ceil(dt/.004),h=dt/N;let q=pull(O,e,bk);
+    for(let i=0;i<N;i++){let a=mul(q.r,9.81/p.P*S/5.75);const m=len(a);if(m>20)a=mul(a,20/m);vel=mul(add(vel,a,h),Math.exp(-1.6*h));[O,vel]=keep(add(O,vel,h),e,bk,vel);if(O[2]<fl+r0){O[2]=fl+r0;vel=[0,0,0]}q=pull(O,e,bk)}
+    T=q.T;floor=O[2]<=fl+r0+1e-9;calm=floor||len(q.r)<.015*f&&len(vel)<.02*S;fine=floor||len(q.r)<.003*f&&len(vel)<.004*S}
+  const worst=()=>{let b=-1,m=1+1e-6;for(let i=0;i<n;i++)if(!bk[i]&&T[i]/cap(i)>m){m=T[i]/cap(i);b=i}return b};
+  let w=worst();
+  if(w>=0&&(intact||calm)){
+    if(intact&&!man&&key&&key===k0&&x0!==p[key]){const x=edge(key,x0,p[key],t=>t.some((v,i)=>v>cap(i)*(1+1e-6)));p[key]=x[1];T=calc(p,O).T;w=worst();if(w<0)w=T.indexOf(Math.max(...T));vals()}
+    const v=T[w],all=n>1&&intact&&T.every(x=>Math.abs(x-v)<1e-3*v),lead=key&&intact?why(key)+', lực':'Lực';
+    log(all?`${lead} căng của các dây cùng đạt sức chịu ${f0(cap(w))} N.${c.ring?' Dây bị đứt nếu rút ngắn thêm hoặc tăng tải.':` Xét trường hợp dây ${nm(w)} đứt.`}`:`${lead} căng của ${nm(w)} ${v>cap(w)*1.01?'là '+fm(v)+' N, vượt':'đạt'} sức chịu ${f0(cap(w))} N. Dây ${nm(w)} đứt.`);
+    run=null;btn();if(c.ring){bk=Array(n).fill(0);bk[w]=1}else bk[w]=1;vel=[0,0,0];moved=true;still=0;return}
+  if(!calm&&!intact){still=0;return}
+  if(intact){const now=T.map(t=>slackAt(t,p)),nw=now.map((z,i)=>z&&!sl[i]?i:-1).filter(i=>i>=0);
+    if(nw.length&&!man&&key&&key===k0&&x0!==p[key]){const keepv=p[key];p[key]=edge(key,x0,keepv,t=>nw.some(i=>slackAt(t[i],p)))[1];log(`${why(key)}, lực căng của ${names(nw)} bằng 0. ${day(nw)} chùng.`);p[key]=keepv}
+    else if(nw.length)log(`${day(nw)} chùng.`);sl=now}
+  else sl=T.map((t,i)=>!bk[i]&&!floor&&slackAt(t,p));
+  if(len(sub(O,was))>.005*S)moved=true;still=fine?still+dt:0;
+  if(moved&&still>.35&&(!run||run[0][0]==='wait')){moved=false;was=O.slice();if(floor){if(!$('log').lastChild?.textContent.includes('rơi'))log(bk.every(Boolean)?'Không còn dây giữ, vật rơi.':'Các dây còn lại không giữ được, vật rơi.')}else log(len(O)<.005*S?'Vật đứng yên tại O.':`Vật đứng yên tại vị trí mới ${at()}.`)}}
+function snip(i){if(bk[i])return;bk[i]=2;sl[i]=false;vel=[0,0,0];moved=true;still=0;man=0;log(`Cắt dây ${nm(i)}.`);cuts()}
+
+/* ===== HÌNH 3D ===== */
+const cv=$('cv'),g=cv.getContext('2d'),gc=$('gr'),q=gc.getContext('2d'),CL=['#c2570a','#1a56c4','#14803c','#7a2bb0','#0f7c86','#8a6d00'],RED='#d11a2a',INK='#16202a',WND='#0f7c9c';
+let W=1,Hh=1,L=[],C,fs=17,zm=1;const put=(d,f)=>L.push([d,f]),ff=(s,it)=>`${it?'italic ':''}${it?400:600} ${s}px ${it?'"STIX Two Text","Times New Roman",serif':'"Be Vietnam Pro","Segoe UI",sans-serif'}`;
+function view(){const[y,t,z]=cam,D=3.4*S,k=Math.min(W*.92,Hh)*.74/S*z*zm,cy=Math.cos(y),sy=Math.sin(y),cp=Math.cos(t),sp=Math.sin(t);
+  return{pr(a){const v=sub(a,cen),x=cy*v[0]+sy*v[1],d=cy*v[1]-sy*v[0],u=v[2]*cp+d*sp,dp=d*cp-v[2]*sp,s=k*D/(D+dp);return[W/2+x*s,Hh*.53-u*s,dp,s]},un(dx,dy,s){const x=dx/s,u=-dy/s,d=u*sp;return[cy*x-sy*d,sy*x+cy*d,u*cp]}}}
+const line=(a,b)=>{g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()};
+function ln(a,b,col,w=1.5,pat=[],n=1){for(let i=0;i<n;i++){const s=C.pr(lerp(a,b,i/n)),e=C.pr(lerp(a,b,(i+1)/n));put((s[2]+e[2])/2,()=>{g.setLineDash(pat);g.lineCap=pat.length?'butt':'round';g.strokeStyle=col;g.lineWidth=w;line(s,e);g.setLineDash([])})}}
+const mixc=(h,t,k)=>{const n=[1,3,5].map(i=>parseInt(h.substr(i,2),16)),m=n.map(v=>Math.round(v+(t-v)*k));return`rgb(${m})`};
+function ball(a,r,col,min=3.5){const s=C.pr(a);put(s[2]-r,()=>{const R=Math.max(min,r*s[3]);if(R<5){g.fillStyle=col;g.beginPath();g.arc(s[0],s[1],R,0,7);g.fill();return}const gr=g.createRadialGradient(s[0]-R*.38,s[1]-R*.42,R*.08,s[0],s[1],R);gr.addColorStop(0,mixc(col,255,.62));gr.addColorStop(.55,col);gr.addColorStop(1,mixc(col,0,.35));g.fillStyle=gr;g.beginPath();g.arc(s[0],s[1],R,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=1.2;g.stroke()})}
+function poly(ps,col,d){const s=ps.map(C.pr);put(d??1e6,()=>{g.fillStyle=col;g.beginPath();s.forEach((a,i)=>i?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1]));g.fill()})}
+function text(t,x,y,col,it,s=fs){g.font=ff(it?s*1.3:s,it);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#fff';g.strokeText(t,x,y);g.fillStyle=col;g.fillText(t,x,y)}
+function tag(a,t,dx,dy,col=INK){const s=C.pr(a);put(-1e9,()=>text(t,s[0]+dx*fs,s[1]+dy*fs,col,1))}
+function arrow(a,v,col,t,side=1){const s=C.pr(a),e=C.pr(add(a,v)),m=Math.hypot(e[0]-s[0],e[1]-s[1]);if(m<4)return;put(-1e8,()=>{const x=(e[0]-s[0])/m,y=(e[1]-s[1])/m,h=Math.min(fs*.9,m*.5);g.lineCap='butt';g.strokeStyle=g.fillStyle=col;g.lineWidth=fs*.24;line(s,[e[0]-x*h*.8,e[1]-y*h*.8]);g.beginPath();g.moveTo(e[0],e[1]);g.lineTo(e[0]-x*h-y*h*.42,e[1]-y*h+x*h*.42);g.lineTo(e[0]-x*h+y*h*.42,e[1]-y*h-x*h*.42);g.fill()});if(t)put(-1e9,()=>Math.abs(e[0]-s[0])>Math.abs(e[1]-s[1])*.6?text(t,e[0]+Math.sign(e[0]-s[0])*fs*.9,e[1],col,1):text(t,e[0]+side*fs,e[1]+fs*.2,col,1))}
+function arc(o,u,v,r,t){const a=mul(u,1/len(u)),b=mul(v,1/len(v)),w=Math.acos(Math.max(-1,Math.min(1,dot(a,b))));if(w<.03)return;let s=add(o,a,r);for(let i=1;i<=16;i++){const k=i/16*w,e=add(add(o,a,r*Math.sin(w-k)/Math.sin(w)),b,r*Math.sin(k)/Math.sin(w));ln(s,e,INK,1.5);s=e}
+  const m=add(a,b),z=C.pr(add(o,m,r*1.45/len(m)));put(-1e9,()=>text(t,z[0],z[1],INK,1))}
+function rope(a,b,i,long){const r=T[i]/cap(i);if(slackAt(T[i],p)&&c.free||slackAt(T[i],p)&&!c.T){const d=len(sub(b,a)),sg=Math.sqrt(Math.max(0,.375*d*(long-d)));let s=a;for(let j=1;j<=14;j++){const u=j/14,e=add(lerp(a,b,u),[0,0,-4*sg*u*(1-u)]);e[2]=Math.max(e[2],fl);ln(s,e,'#8b97a2',2.2,sg<.01*S?[6,5]:[]);s=e}}
+  else ln(a,b,r>.92?RED:CL[i],fs*(.13+.13*Math.min(1,r)),[],10)}
+function value(a,b,i){if(!$('o-val').checked)return;const s=C.pr(lerp(a,b,.6));put(-5e8,()=>{const e=C.pr(b),o=C.pr(a),sx=nd()===1?1:Math.abs(e[0]-o[0])<fs*2?(i%2?-1:1):Math.sign(e[0]-o[0]);text(slackAt(T[i],p)?'0 N':fm(T[i])+' N',s[0]+sx*fs*2.6,s[1]+fs*.3,T[i]/cap(i)>.92?RED:CL[i])})}
+function grid(z,col){const E=S*.62;for(let i=-3;i<=3;i++){const k=i/3*E;ln([cen[0]+k,cen[1]-E,z],[cen[0]+k,cen[1]+E,z],col,1);ln([cen[0]-E,cen[1]+k,z],[cen[0]+E,cen[1]+k,z],col,1)}}
+function scene(){const vec=$('o-vec').checked;
+  if(c.ring){const h=Math.sqrt(p.ell**2-900),top=[0,0,22],z=22-h,pt=t=>[30*Math.cos(t),30*Math.sin(t),z],n=p.n;grid(22,'#dfe4e8');ball(top,S*.012,INK,5);tag(top,'S',0,-1.2);
+    for(let i=0;i<48;i++)ln(pt(i*Math.PI/24),pt((i+1)*Math.PI/24),INK,fs*.2);poly([...Array(48)].map((_,i)=>pt(i*Math.PI/24)),'rgba(22,32,42,.07)');const o=[0,0,z],tp=bk.some(Boolean)?Array(n).fill(cap(0)):T;T=tp;
+    for(let i=0;i<n;i++){const a=pt(.35+i*2*Math.PI/n);rope(a,top,i,p.ell);ball(a,S*.01,CL[i],4);tag(a,'ABCDEF'[i],Math.sign(C.pr(a)[0]-C.pr(o)[0])*1.1,.6,CL[i]);if(i===0)value(a,top,i)}
+    ln(top,o,'#8b97a2',1.5,[6,5]);arc(top,[0,0,-1],sub(pt(.35),top),9,'α');if(vec)arrow(o,[0,0,-24],INK,'P');return}
+  const e=env(p),h=e.h,F=e.F,sc=S*.34/Math.max(c.d.P*1.15,Math.max(p.P,...T)/1.7),lv=h.every(a=>Math.abs(a[2]-h[0][2])<1e-6);
+  grid(fl,'#cfdae6');if(lv)grid(h[0][2],'#cfdae6');{const sh=C.pr([O[0],O[1],fl]),ht=Math.max(0,O[2]-fl),k=Math.max(.15,1-ht/(S*1.6));put(9e5,()=>{g.save();g.translate(sh[0],sh[1]);g.scale(1,.32);const rr=S*.075*sh[3]*(1+(1-k)*.8),gr=g.createRadialGradient(0,0,0,0,0,rr);gr.addColorStop(0,`rgba(20,33,43,${.34*k})`);gr.addColorStop(1,'rgba(20,33,43,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,rr,0,7);g.fill();g.restore()})}
+  if(h.length>2){poly(h,'rgba(14,90,167,.10)');h.forEach((a,i)=>ln(a,h[(i+1)%h.length],'#7f9bb5',1.6))}
+  if($('o-K').checked&&c.K&&h.length>2&&O[2]>fl+S*.05){const nn=cross(sub(h[1],h[0]),sub(h[2],h[0])),t=dot(nn,sub(h[0],O))/-dot(nn,F);if(t>0){const K=add(O,F,-t);if(len(sub(K,cen))<S*1.3){const ok=!bk.some(Boolean)&&!sl.some(Boolean);ln(O,K,ok?INK:RED,1.5,[6,5]);ball(K,S*.01,ok?INK:RED,4.5);tag(K,'K',1,.7,ok?INK:RED)}}}
+  h.forEach((a,i)=>{ball(a,S*.012,CL[i],5);tag(a,'ABCD'[i],0,-1.2,CL[i]);
+    if(bk[i]){ln(a,add(a,[0,0,-Math.min(e.L[i]*.45,a[2]-fl)]),CL[i],2.5,[7,5]);return}
+    rope(O,a,i,e.L[i]);value(O,a,i)});
+  if(c.ac&&!bk.some(Boolean)){const a=h[0];ln(O,[0,0,h[0][2]],'#8b97a2',1.5,[6,5]);arc(O,[0,0,1],sub(a,O),S*.12,'α')}
+  if(h.length===1&&!bk[0]){ln(h[0],add(h[0],[0,0,-e.L[0]*1.05]),'#8b97a2',1.5,[6,5]);arc(h[0],[0,0,-1],sub(O,h[0]),S*.13,'φ')}
+  if(len(O)>S*.02){ball([0,0,0],S*.008,'#8b97a2',4);tag([0,0,0],'O',-1,.4,'#6b7680')}else tag(O,'O',-1.5,.3);
+  for(let i=1;i<trail.length;i++)if(len(sub(trail[i],trail[i-1]))>1e-4*S)ln(trail[i-1],trail[i],'#b7c0c8',2);
+  ball(O,S*.026,INK,8);
+  if(vec){let b=O;h.forEach((a,i)=>{if(bk[i]||slackAt(T[i],p))return;const d=sub(a,O),v=mul(d,T[i]*sc/len(d));arrow(b,v,CL[i]);b=add(b,v,p.j)});
+    if(p.w>0){const v=[F[0]*sc,F[1]*sc,0];arrow(b,v,WND,'w');b=add(b,v,p.j)}if(p.up>0){arrow(b,[0,0,p.up*sc],WND,'Q',-1);b=add(b,[0,0,p.up*sc],p.j)}arrow(b,[0,0,-p.P*sc],INK,'P')}}
+
+/* ===== ĐỒ THỊ ===== */
+let cr=null,crId='';
+function curve(){const k=c.free?(c.ctl[key]!==undefined&&key!=='j'?key:'w'):c.gr,id=ci+k+JSON.stringify({...p,[k]:0,j:0})+(c.free?$('tx').value:'');if(id===crId)return cr;crId=id;const[a,b]=rng(k),N=160,pt=[];let o=[0,0,0];for(let i=0;i<=N;i++){const x=a+(b-a)*i/N,r=calc({...p,[k]:x},o);o=r.O;pt.push([x,r.T])}return cr={k,a,b,pt}}
+function size(v,x){const d=devicePixelRatio||1,w=v.clientWidth,h=v.clientHeight;if(v.width!==Math.round(w*d)||v.height!==Math.round(h*d)){v.width=Math.round(w*d);v.height=Math.round(h*d)}x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return[w,h]}
+function graph(){if(!shown||$('gw').hidden)return;const[w,h]=size(gc,q),u=curve(),n=u.pt[0][1].length,caps=c.TM||[p.Tm],mx=Math.max(...caps),pk=Math.max(...u.pt.flatMap(r=>r[1])),top=Math.max(Math.min(pk*1.1,mx*1.35),pk<mx*.6?pk*1.2:mx*1.12,1),z=Math.max(13,Math.min(19,w/34)),l=z*3.2,X=x=>l+(x-u.a)/(u.b-u.a)*(w-l-14),Y=v=>h-z*2-Math.min(v,top)/top*(h-z*4.6);
+  q.fillStyle=q.strokeStyle=INK;q.font=z+'px "Be Vietnam Pro","Segoe UI",sans-serif';q.textAlign='left';q.fillText('Lực căng (N) theo '+FA[u.k][0].charAt(0).toLowerCase()+FA[u.k][0].slice(1),0,z);q.lineWidth=1.2;q.beginPath();q.moveTo(l,z*1.8);q.lineTo(l,h-z*2);q.lineTo(w-8,h-z*2);q.stroke();
+  q.fillText(show(u.k,u.a),l,h-z*.6);q.textAlign='right';q.fillText(show(u.k,u.b),w-8,h-z*.6);const dv=[5,10,20,50,100].find(a=>top/a<=4)||200;for(let y=0;y<=top;y+=dv){if(u.k!=='Tm'&&caps.some(m=>Math.abs(Y(m)-Y(y))<z*1.1&&m<=top&&m!==y))continue;q.fillText(f0(y),l-7,Y(y)+z*.35);if(y){q.strokeStyle='#e3e7ea';q.lineWidth=1;q.beginPath();q.moveTo(l+1,Y(y));q.lineTo(w-8,Y(y));q.stroke()}}
+  caps.forEach((m,i)=>{if(u.k==='Tm'||m>top)return;q.setLineDash([6,4]);q.strokeStyle=c.TM?CL[i]:RED;q.beginPath();q.moveTo(l,Y(m));q.lineTo(w-8,Y(m));q.stroke();q.setLineDash([]);q.fillStyle=c.TM?CL[i]:RED;q.textAlign='right';q.clearRect(0,Y(m)-z*.6,l-2,z*1.2);q.fillText(f0(m),l-7,Y(m)+z*.35)});
+  const grp={};for(let i=0;i<n;i++){const s=u.pt.map(r=>r[1][i].toFixed(3)).join();(grp[s]=grp[s]||[]).push(i)}
+  const used=[],lab=[];for(const s in grp){const i=grp[s][0];q.strokeStyle=q.fillStyle=CL[i];q.lineWidth=2.4;q.beginPath();let on=0;u.pt.forEach((r,j)=>{if(r[1][i]>top){on=0;return}on?q.lineTo(X(r[0]),Y(r[1][i])):q.moveTo(X(r[0]),Y(r[1][i]));on=1});q.stroke();
+    let y=26,x=l+8;const j=Math.round(u.pt.length*(.16+.2*used.length)),r=u.pt[Math.min(j,u.pt.length-1)];x=X(r[0]);y=Math.max(30,Y(r[1][i])-9);used.push(y);lab.push([grp[s].map(nm).join(', '),x,y,CL[i]])}
+  const x=X(Math.max(u.a,Math.min(u.b,p[u.k])));q.strokeStyle=INK;q.lineWidth=1.5;q.beginPath();q.moveTo(x,z*1.8);q.lineTo(x,h-z*2);q.stroke();q.textAlign='center';q.lineWidth=4;q.strokeStyle='#fff';for(const[t,a,b,k]of lab){const z=Math.abs(a-x)<24?x+(a<x?-24:24):a;q.strokeText(t,z,b);q.fillStyle=k;q.fillText(t,z,b)}}
+
+/* ===== ĐIỀU KHIỂN ===== */
+const rng=k=>{const r=c.ctl[k];return Array.isArray(r)?r:FA[k].slice(1,4)};
+function btn(){$('run').textContent=run?'Dừng':'Chạy';$('run').hidden=!c.run.length}
+function vals(){for(const k in c.ctl){const e=$('s-'+k);if(e){e.value=p[k];e.style.setProperty('--p',((p[k]-e.min)/((e.max-e.min)||1)*100)+'%');$('v-'+k).textContent=show(k,p[k])}}}
+function cuts(){$('cut').innerHTML=c.cut?hooks(p).map((_,i)=>`<button data-c="${i}" ${bk[i]?'disabled':''}>Cắt ${nm(i)}</button>`).join(''):''}
+function controls(){const n=hooks(p).length;$('ctl').classList.toggle('two',Object.keys(c.ctl).length>4);$('ctl').innerHTML=Object.keys(c.ctl).filter(k=>k[0]!=='f'||+k[1]<n).map(k=>{const r=rng(k);return`<label>${FA[k][0]}<b id="v-${k}"></b><input type="range" id="s-${k}" data-k="${k}" min="${r[0]}" max="${r[1]}" step="${r[2]}"></label>`}).join('');vals()}
+function reset(){p={...BASE,...c.d};const n=c.ring?6:hooks(p).length;bk=Array(n).fill(0);sl=Array(n).fill(false);O=[0,0,0];vel=[0,0,0];was=[0,0,0];moved=false;still=0;run=null;wait=0;man=0;key='';trail=[];
+  const r=calc(p,O);if(!c.T)O=was=r.O.slice();T=r.T;sl=T.map(t=>slackAt(t,p));$('log').innerHTML=c.T?'<li>Vật đứng yên.</li>':`<li>${sl.some(Boolean)?'Vật đứng yên tại '+at()+'.':len(O)<1e-6?'Vật đứng yên tại O, '+(n===1?'dây căng.':'các dây đều căng.'):'Vật đứng yên tại '+at()+'.'}</li>`;controls();cuts();btn()}
+function frameBox(){const h=hooks({...BASE,...c.d}),A=[[0,0,0],...h];S=c.S||Math.max(3,1.15*Math.max(...A.flatMap(a=>A.map(b=>len(sub(a,b))))));fl=c.ring?-70:-S*.45;cen=c.ring?[0,0,-14]:[0,1,2].map(i=>(Math.min(...A.map(a=>a[i]))+Math.max(...A.map(a=>a[i])))/2-(i===2?S*.14:0))}
+function reveal(b){shown=b;$('kl').hidden=!b;$('kb').textContent=b?'Ẩn kết luận':'Hiện kết luận'}
+function open(i){ci=Math.max(0,Math.min(CS.length-1,i));c=CS[ci];const u=c.free;if(u&&!freeH)freeH=C3;frameBox();reset();reveal(false);$('sel').value=ci;$('cnt').textContent=(ci?ci:'Mở đầu')+' / '+(CS.length-1);$('pv').disabled=ci===0;$('nx').disabled=ci===CS.length-1;
+  $('ti').textContent=c.t;$('de').innerHTML=c.de;$('kt').innerHTML=c.kl;$('gw').hidden=!c.gr;$('hk').hidden=!u;$('l-K').hidden=!c.K;$('o-K').checked=ci===0||ci===9;$('pn').scrollTop=0;cam[0]=c.yaw??-.5;cam[1]=.24;cam[2]=1}
+function parse(){const h=$('tx').value.trim().split(/\n+/).map(s=>s.replace(/[()]/g,'').split(';').map(x=>parseFloat(x.trim().replace(',','.').replace('−','-'))));
+  if(h.length>4||h.some(a=>a.length!==3||a.some(x=>!isFinite(x))||a[2]<=0)||h.some((a,i)=>h.some((b,j)=>j<i&&len(sub(a,b))<1e-6))){$('err').textContent='Mỗi dòng gồm ba số cách nhau bởi dấu chấm phẩy, ví dụ 2; 0; 2. Các móc phân biệt, cao độ dương, nhiều nhất bốn móc.';return}
+  $('err').textContent='';freeH=h;frameBox();reset()}
+$('sel').innerHTML=[...new Set(CS.map(x=>x.g))].map(k=>`<optgroup label="${k}">`+CS.map((x,i)=>x.g===k?`<option value="${i}">${i?i+'. ':''}${x.t}</option>`:'').join('')+'</optgroup>').join('');
+$('tb').innerHTML=CS.map((x,i)=>x.r?`<tr><td>${i}. ${x.t}</td>${x.r.map(y=>`<td>${y}</td>`).join('')}</tr>`:'').join('');
+const toggle=()=>{if(!c.run.length)return;if(run){run=null;btn();return}reset();run=c.run.map(x=>x.slice());btn()};
+$('sel').onchange=e=>open(+e.target.value);$('pv').onclick=()=>open(ci-1);$('nx').onclick=()=>open(ci+1);$('run').onclick=toggle;$('re').onclick=reset;
+$('kb').onclick=()=>{reveal(!shown);if(shown){const a=$('pn'),b=$('kb').getBoundingClientRect().top;if(a.scrollHeight>a.clientHeight+2)a.scrollTop+=b-a.getBoundingClientRect().top-52;else scrollBy(0,b-60)}};
+$('fs').onclick=()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.().catch(()=>{})};
+$('cut').onclick=e=>{const i=e.target.dataset.c;if(i!=null){run=null;btn();snip(+i)}};
+$('ctl').oninput=e=>{const k=e.target.dataset.k;run=null;btn();man=0;key=k;const x0=p[k];p[k]=+e.target.value;if(k==='n'){const v=p.n,l=p.ell;reset();p.n=v;p.ell=l}
+  else if(!bk.some(Boolean)&&k!=='j'){ /* dừng đúng tại ngưỡng đứt khi kéo thanh trượt */const bad=t=>t.some((v,i)=>v>cap(i)*(1+1e-6));if(bad(calc(p,O).T)&&!bad(calc({...p,[k]:x0},O).T)){const x=edge(k,x0,p[k],bad);p[k]=x[1]}}vals()};
+$('tx').onchange=parse;
+const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.onpointerdown=e=>{const[x,y]=pos(e),s=view().pr(O);drag={x,y,s:s[3],pt:!!c.free&&Math.hypot(x-s[0],y-s[1])<(e.pointerType==='touch'?34:24)};if(drag.pt){run=null;btn()}cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!drag)return;const[x,y]=pos(e),dx=x-drag.x,dy=y-drag.y;drag.x=x;drag.y=y;if(!drag.pt){cam[0]-=dx*.008;cam[1]=Math.max(-.2,Math.min(1.5,cam[1]+dy*.008));return}
+  const h=hooks(p),o=add(O,view().un(dx,dy,drag.s)),f=h.map((a,i)=>bk[i]?p['f'+i]:len(sub(a,o))/len(a));if(o[2]>fl+S*.03&&o[2]<Math.min(...h.map(a=>a[2]))*.85&&f.every(v=>v>=.75&&v<=1.4)){O=o;f.forEach((v,i)=>p['f'+i]=v);man=1;moved=true;was=[9e9,0,0];vals()}};
+cv.onpointerup=cv.onpointercancel=()=>drag=null;
+cv.addEventListener('wheel',e=>{e.preventDefault();cam[2]=Math.max(.5,Math.min(3,cam[2]*Math.exp(-e.deltaY*.001)))},{passive:false});
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;const b=e.target.tagName==='BUTTON'||e.target.tagName==='SUMMARY';
+  if(e.key==='ArrowRight')open(ci+1);else if(e.key==='ArrowLeft')open(ci-1);else if(e.key===' '&&!b){e.preventDefault();toggle()}else if(e.key==='Enter'&&!b)$('kb').click()});
+let last=0,ac=0;
+function frame(t){const dt=Math.min(.12,(t-last)/1000||0);last=t;sim(dt);ac+=dt;if(ac>.05){ac=0;trail.push(O.slice());if(trail.length>240)trail.shift()}
+  const n=nd(),B=[...Array(n).keys()],br=B.filter(i=>bk[i]),sk=B.filter(i=>!bk[i]&&sl[i]);
+  $('s1').textContent=c.ring&&br.length?'Đạt sức chịu của dây':br.length===n?'Vật rơi':br.length?day(br)+(br.every(i=>bk[i]===2)?' bị cắt':' đứt'):sk.length?day(sk)+' chùng':n===1?'Dây căng':'Các dây đều căng';
+  $('s2').innerHTML=[`${I('P')} = ${f0(p.P)} N`,p.w>0||c.ctl.w!==undefined?`${I('w')} = ${f0(p.w)} N`:'',c.ctl.ang!==undefined?`${I('θ')} = ${f0(p.ang)}°`:'',p.up>0?`${I('Q')} = ${f0(p.up)} N`:'',c.ctl.al!==undefined?`${I('α')} = ${f0(p.al)}°`:'',c.ring?`${I('ℓ')} = ${f0(p.ell)} cm`:''].filter(Boolean).join(', ')+(c.T?'':`<br>Vị trí: ${at()}`);
+  [W,Hh]=size(cv,g);fs=Math.max(14,Math.min(26,W/52));zm+=((!c.ring&&bk.every(Boolean)?.66:1)-zm)*Math.min(1,dt*4);L=[];C=view();scene();L.sort((a,b)=>b[0]-a[0]);for(const x of L)x[1]();graph();requestAnimationFrame(frame)}
+function start(d){$('tx').value=C3.map(a=>a.join('; ')).join('\n');if(d&&d.tx&&d.tx!==$('tx').value){$('tx').value=d.tx;c=CS[CS.length-1];p={...BASE};parse()}const hc=parseInt((location.hash.match(/[#&]c=(\d+)/)||[])[1]);open(d&&d.ci||(hc>=0&&hc<CS.length?hc:0));if(d&&d.p){Object.assign(p,d.p);vals()}if(d&&d.shown)reveal(true);requestAnimationFrame(frame)}
+const hot=window.claude?.hot;hot?.snapshot(()=>({ci,p,shown,tx:$('tx').value}));hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>

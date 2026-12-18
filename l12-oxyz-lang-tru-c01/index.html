@@ -55,6 +55,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .ck input{width:22px;height:22px;accent-color:var(--key)}
 .btns{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
 .btns button{min-height:40px}
+.khung{grid-column:1/-1;border-radius:12px;padding:.7em 1em;font-size:14.5px}
+.khung p{margin:0 0 .5em}
+.khung.de{background:linear-gradient(180deg,#f4f9ff,#eef5fc);border:1px solid #d3e2f2;border-left:4px solid var(--key)}
+.khung.kl{background:linear-gradient(180deg,#f3fbf6,#ecf7f0);border:1px solid #cfe8d8;border-left:4px solid #177a4a}
+#csel{flex:1;min-width:0}
+#ckb{border-color:#177a4a;color:#177a4a;font-weight:600}
 [hidden]{display:none!important}
 @media(max-width:560px){#shot,#tgl{display:none}header{padding:6px 10px}#main{padding:6px;gap:6px}#bar{padding:4px 8px}button{padding:4px 10px}#plotbox{height:110px;width:50%}#panel{max-height:42vh}.pane{grid-template-columns:1fr}}
 @media(min-width:900px){#main{flex-direction:row}#panel{width:360px;max-height:none;order:2}#panel.shut{width:auto}#panel.shut .pane{display:none}.pane{grid-template-columns:1fr}#bar{border-bottom:1px solid #e0e8f0}#tabs{flex-basis:100%}}
@@ -64,7 +70,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 <div id="plotbox" hidden><canvas id="plot"></canvas></div>
 <div id="info" aria-live="polite"></div></div>
 <div id="panel"><div id="bar"><div id="tabs" role="tablist"></div><button id="play">▶ Phát</button><button class="icon" id="reset" aria-label="Đặt lại góc nhìn" title="Đặt lại góc nhìn">⟲</button><button class="icon" id="shot" aria-label="Lưu ảnh" title="Lưu ảnh">⤓</button><button class="icon" id="tgl" aria-label="Ẩn hiện bảng" title="Ẩn hiện bảng">☰</button></div>
-<div id="fields" class="pane"></div><div id="viewbox" class="pane" hidden></div></div></div>
+<div id="casebox" class="pane" hidden></div><div id="fields" class="pane"></div><div id="viewbox" class="pane" hidden></div></div></div>
 <script>/* Thư viện hình học dùng chung cho các mẫu: window.G */
 (function () {
   const G = window.G = {};
@@ -482,11 +488,29 @@ window.SCENE = {
   /* thẻ */
   const tabs = [['tabf', 'fields', 'Điều chỉnh'], ['tabv', 'viewbox', 'Hiển thị']];
   if (!(S.fields || []).length) { tabs.shift(); }
+  const CASES = S.cases || (window.G && G.DATA && G.DATA.cases) || null;
+  if (CASES && CASES.length) tabs.unshift(['tabc', 'casebox', 'Bài toán']);
   const tb = $('tabs'); let cur = innerWidth < 560 ? null : tabs[0][1];
   tabs.forEach(([id, pane, name]) => { const b = el('button', 'tab', name); b.setAttribute('role', 'tab'); b.dataset.pane = pane; b.onclick = () => { cur = (cur === pane && !$('panel').classList.contains('shut')) ? null : pane; show(); }; tb.append(b); });
-  function show() { $('panel').classList.toggle('shut', !cur); tb.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.pane === cur)); ['fields', 'viewbox'].forEach(p => $(p).hidden = p !== cur); setTimeout(size, 0); }
+  function show() { $('panel').classList.toggle('shut', !cur); tb.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.pane === cur)); ['casebox', 'fields', 'viewbox'].forEach(p => $(p).hidden = p !== cur); setTimeout(size, 0); }
   $('tgl').onclick = () => { cur = cur ? null : tabs[0][1]; show(); };
 
+  /* các trường hợp: chọn trường hợp → đặt tham số, hiện đề bài; kết luận chỉ hiện khi bấm */
+  function openCase(i) {
+    const k = CASES[i], bx = $('casebox'); $('csel').value = i;
+    $('cde').innerHTML = k.de || ''; $('ckl').hidden = true; $('ckb').hidden = !k.kl; $('ckb').textContent = 'Hiện kết luận'; $('ckl').innerHTML = k.kl || '';
+    Object.keys(k.set || {}).forEach(id => { P[id] = Array.isArray(k.set[id]) ? k.set[id].slice() : k.set[id]; });
+    stopPlay(); sync(); fit(); redraw();
+  }
+  if (CASES && CASES.length) {
+    const bx = $('casebox');
+    bx.innerHTML = '<h3>Trường hợp</h3><div class="btns"><button id="cpv" aria-label="Trường hợp trước">‹</button><select id="csel" aria-label="Chọn trường hợp"></select><button id="cnx" aria-label="Trường hợp sau">›</button></div><h3>Đề bài</h3><div id="cde" class="khung de"></div><div class="btns"><button id="ckb">Hiện kết luận</button></div><div id="ckl" class="khung kl" hidden></div>';
+    CASES.forEach((k, i) => $('csel').append(new Option((i + 1) + '. ' + (k.t || 'Trường hợp ' + (i + 1)), i)));
+    $('csel').onchange = () => openCase(+$('csel').value);
+    $('cpv').onclick = () => openCase(Math.max(0, +$('csel').value - 1)); $('cnx').onclick = () => openCase(Math.min(CASES.length - 1, +$('csel').value + 1));
+    $('ckb').onclick = () => { const h = $('ckl').hidden; $('ckl').hidden = !h; $('ckb').textContent = h ? 'Ẩn kết luận' : 'Hiện kết luận'; };
+    openCase(Math.max(0, Math.min(CASES.length - 1, (window.G && G.DATA && +G.DATA.case) || 0)));
+  }
   document.title = S.title; $('ttl').textContent = S.title; $('hint').textContent = S.hint || 'Kéo để xoay • hai ngón để phóng to • chạm đúp để đặt lại';
   sync(); show(); fit(); size(); addEventListener('resize', size);
   if (new URLSearchParams(location.search).has('spin')) { VW.spin = true; }

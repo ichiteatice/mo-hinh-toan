@@ -8,28 +8,29 @@ body{margin:0;background:var(--nen);color:var(--n);font:17px/1.5 system-ui,-appl
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:3px solid var(--o);outline-offset:2px}
 .khung{max-width:1040px;margin:0 auto;padding:22px 16px 48px}
-h1{font-size:clamp(25px,5vw,36px);line-height:1.2;margin:0 0 4px;text-wrap:balance}
+h1{font-size:clamp(26px,5vw,36px);line-height:1.2;margin:0 0 4px;text-wrap:balance}
 h2{font-size:21px;line-height:1.3;margin:28px 0 14px}
 .chuong{margin-top:40px;border:1px solid var(--v);border-radius:16px;background:#eef3fc;overflow:hidden;scroll-margin-top:12px}
 .chuong+.chuong{margin-top:64px}
-.chuong>h2{margin:0;padding:18px 22px;background:var(--n);color:#fff;font-size:clamp(21px,4vw,27px)}
-.chuong>h2 small{color:#c9d6f5;font-size:16px}
+.chuong>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px;margin:0;padding:16px 22px;background:var(--n);color:#fff;font-size:clamp(32px,7vw,42px);line-height:1.15;font-weight:800}
+.chuong>h2 small{color:#dfe7fb;font-size:clamp(17px,3vw,20px);font-weight:600}
 .chuong>.luoi{padding:28px 22px 32px}
 .muc{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
-.muc button{flex:1 1 280px;min-height:52px;padding:10px 16px;border:2px solid var(--b);border-radius:12px;background:#fff;color:var(--n);font:inherit;font-weight:700;text-align:left;cursor:pointer}
-.muc button:hover{background:#e6eefc}.muc small{display:block;color:var(--m);font-weight:400;font-size:15px}
+.muc button{flex:1 1 280px;min-height:52px;padding:10px 16px;border:2px solid var(--b);border-radius:12px;background:#fff;color:var(--n);font:inherit;font-size:24px;line-height:1.25;font-weight:800;text-align:left;cursor:pointer}
+.muc button:hover{background:#e6eefc}.muc small{display:block;color:var(--m);font-weight:500;font-size:16px}
 @media(max-width:520px){.chuong{margin-left:-6px;margin-right:-6px}.chuong>.luoi{padding:18px 12px 24px}.chuong>h2{padding:16px}}
 h2 small{display:block;font-size:15px;font-weight:600;color:var(--m)}
+.nho{font-size:19px}.nho2{font-size:15px}
 p{margin:0}.mo{color:var(--m)}
 .luoi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:44px 36px}
 .the{display:flex;flex-direction:column;background:#fff;border:1px solid var(--v);border-radius:12px;overflow:hidden}
 .the:hover{border-color:var(--b)}
 .hinh{position:relative;display:block;aspect-ratio:16/9;background:#e9eefa}
 .hinh img{width:100%;height:100%;display:block;object-fit:cover}
-.hinh b{position:absolute;right:10px;bottom:10px;background:var(--n);color:#fff;font-size:14px;padding:2px 8px;border-radius:5px;font-variant-numeric:tabular-nums}
-.ten{display:flex;align-items:center;gap:12px;padding:13px 16px;font-size:20px;line-height:1.3;font-weight:700}
-.ten i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--b);color:#fff;font-style:normal;font-size:18px;line-height:34px;text-align:center}
-.ta{display:block;padding:13px 16px 16px;color:#43507a}
+.hinh b{position:absolute;right:10px;bottom:10px;background:var(--n);color:#fff;font-size:17px;font-weight:700;padding:3px 10px;border-radius:6px;font-variant-numeric:tabular-nums}
+.ten{display:flex;align-items:center;gap:12px;padding:14px 16px;font-size:clamp(23px,5vw,26px);line-height:1.2;font-weight:800}
+.ten i{flex:none;width:42px;height:42px;border-radius:50%;background:var(--b);color:#fff;font-style:normal;font-size:23px;line-height:42px;text-align:center}
+.ta{display:block;padding:11px 16px 14px;color:#43507a;font-size:15px;line-height:1.45}
 .ve{display:inline-flex;align-items:center;min-height:44px;color:var(--b);font-weight:600}
 video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;display:block;margin:14px 0 16px}
 .phan{list-style:none;margin:0;padding:0;background:#fff;border:1px solid var(--v);border-radius:12px;overflow:hidden}
@@ -49,9 +50,9 @@ const DS=[{"ten": "Nguyên hàm - Tích phân", "lop": "Toán 12", "video": [{"i
 const tat=DS.flatMap(c=>c.video.map(v=>({...v,c}))),k=document.getElementById('k');
 const g=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function trangChu(){document.title='Video bài giảng Toán';
- k.innerHTML='<h1>Video bài giảng Toán</h1><p class="mo">Chọn một video để xem. Chuẩn bị sẵn tài liệu, giấy nháp và máy tính.</p><nav class="muc" aria-label="Chọn chương">'+DS.map(c=>`<button type="button" data-c="${c.so}">Chương ${c.so}: ${c.ten}<small>${c.video.length} video</small></button>`).join('')+'</nav>'+DS.map(c=>`<section class="chuong" id="chuong-${c.so}"><h2><small>${c.lop} · Chương ${c.so}</small>${c.ten}</h2><div class="luoi">${c.video.map((v,i)=>`<a class="the" href="#${v.id}"><span class="ten"><i>${i+1}</i>${v.ten}</span><span class="hinh"><img src="${v.id}.jpg" alt="" width="960" height="540"><b>${g(v.dai)}</b></span><span class="ta">${v.ta}</span></a>`).join('')}</div></section>`).join('');k.querySelectorAll('.muc button').forEach(b=>b.onclick=()=>document.getElementById('chuong-'+b.dataset.c).scrollIntoView())}
+ k.innerHTML='<h1 class="nho">Video bài giảng Toán</h1><p class="mo nho2">Chọn một video để xem. Chuẩn bị sẵn tài liệu, giấy nháp và máy tính.</p><nav class="muc" aria-label="Chọn chương">'+DS.map(c=>`<button type="button" data-c="${c.so}">Chương ${c.so}<small>${c.ten} · ${c.video.length} video</small></button>`).join('')+'</nav>'+DS.map(c=>`<section class="chuong" id="chuong-${c.so}"><h2>Chương ${c.so}<small>${c.ten}</small></h2><div class="luoi">${c.video.map((v,i)=>`<a class="the" href="#${v.id}"><span class="ten"><i>${i+1}</i>${v.ten}</span><span class="hinh"><img src="${v.id}.jpg" alt="" width="960" height="540"><b>${g(v.dai)}</b></span><span class="ta">${v.ta}</span></a>`).join('')}</div></section>`).join('');k.querySelectorAll('.muc button').forEach(b=>b.onclick=()=>document.getElementById('chuong-'+b.dataset.c).scrollIntoView())}
 function trangXem(v){document.title=v.ten+' - Video bài giảng Toán';const ds=v.c.video,i=ds.findIndex(x=>x.id===v.id),tr=ds[i-1],sa=ds[i+1];
- k.innerHTML=`<a class="ve" href="#">← Tất cả video</a><h1>${i+1}. ${v.ten}</h1><p class="mo">${v.c.lop} · Chương ${v.c.so} · ${v.tl} · ${g(v.dai)}</p><p>${v.ta}</p>
+ k.innerHTML=`<a class="ve" href="#">← Tất cả video</a><h1>${i+1}. ${v.ten}</h1><p class="mo">Chương ${v.c.so} · ${v.tl} · ${g(v.dai)}</p>
  <video id="v" controls playsinline preload="metadata" poster="${v.id}.jpg" src="${v.id}.mp4?${v.ma}"></video>
  <p id="loi" hidden>Video chưa tải được. Em kiểm tra mạng rồi tải lại trang.</p>
  <h2>Các phần trong video</h2><ol class="phan">${v.phan.map(p=>`<li><button type="button" data-t="${p[0]}"><span>${g(p[0])}</span>${p[1]}</button></li>`).join('')}</ol>
